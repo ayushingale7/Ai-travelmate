@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI TravelMate - Your Smart Itinerary & Trip Planner</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid rgba(229, 231, 235, 0.8);
+        }
+        .glass-input {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .light .glass-input {
+            background: rgba(248, 250, 252, 0.9);
+            border: 1px solid rgba(203, 213, 225, 1);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .glow-effect {
+            box-shadow: 0 0 30px -5px rgba(99, 102, 241, 0.3);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-300 light:bg-slate-50 light:text-slate-800">
+
+    <!-- Ambient Gradient Background -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 left-1/3 w-96 h-96 bg-pink-600/20 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Header / Navbar -->
+        <header class="flex items-center justify-between py-4 mb-8 border-b border-slate-800/60 light:border-slate-200">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-compass text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight flex items-center gap-2">
+                        <span>AI TravelMate</span>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 font-semibold">v3.8 Flash</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 light:text-slate-500">Your AI-Powered Personal Travel Concierge</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button id="themeToggleBtn" class="p-2.5 rounded-xl glass-card text-slate-300 hover:text-white hover:bg-slate-800/50 transition">
+                    <i class="fa-solid fa-moon text-lg" id="themeIcon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Input Form (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="glass-card rounded-2xl p-6 shadow-2xl relative overflow-hidden">
+                    <div class="flex items-center space-x-2 mb-6">
+                        <i class="fa-solid fa-sliders text-indigo-400 text-lg"></i>
+                        <h2 class="text-lg font-bold text-slate-100 light:text-slate-900">Plan Your Dream Trip</h2>
+                    </div>
+
+                    <form id="tripForm" class="space-y-4">
+                        <!-- Destination Input -->
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                <i class="fa-solid fa-location-dot text-indigo-400 mr-1"></i> Destination
+                            </label>
+                            <input type="text" id="destination" required placeholder="e.g. Kyoto, Japan or Paris, France" 
+                                class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition placeholder-slate-500 light:text-slate-900">
+                        </div>
+
+                        <!-- Duration & Travelers -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                    <i class="fa-solid fa-calendar-days text-indigo-400 mr-1"></i> Duration (Days)
+                                </label>
+                                <input type="number" id="days" min="1" max="30" value="5" required 
+                                    class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition light:text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                    <i class="fa-solid fa-users text-indigo-400 mr-1"></i> Travelers
+                                </label>
+                                <select id="travelers" class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition light:text-slate-900">
+                                    <option value="Solo Traveler" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Solo</option>
+                                    <option value="Couple" selected class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Couple</option>
+                                    <option value="Family with Kids" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Family</option>
+                                    <option value="Group of Friends" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Group of Friends</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Budget & Vibe -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                    <i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> Budget Level
+                                </label>
+                                <select id="budget" class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition light:text-slate-900">
+                                    <option value="Budget/Backpacker ($)" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Budget ($)</option>
+                                    <option value="Moderate ($$)" selected class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Moderate ($$)</option>
+                                    <option value="Luxury ($$$)" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Luxury ($$$)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                    <i class="fa-solid fa-masks-theater text-indigo-400 mr-1"></i> Trip Vibe
+                                </label>
+                                <select id="vibe" class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition light:text-slate-900">
+                                    <option value="Cultural & Historical" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Cultural & History</option>
+                                    <option value="Relaxation & Beach" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Relaxation & Beach</option>
+                                    <option value="Adventure & Nature" selected class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Adventure & Nature</option>
+                                    <option value="Foodie & Culinary" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Foodie Exploration</option>
+                                    <option value="Nightlife & City Lights" class="bg-slate-900 light:bg-white text-slate-100 light:text-slate-900">Nightlife & City</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Special Preferences -->
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 light:text-slate-600">
+                                <i class="fa-solid fa-heart text-indigo-400 mr-1"></i> Special Requests / Dietary (Optional)
+                            </label>
+                            <input type="text" id="notes" placeholder="e.g. Vegetarian food options, wheelchair accessible" 
+                                class="w-full glass-input rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition placeholder-slate-500 light:text-slate-900">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="generateBtn" 
+                            class="w-full mt-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-semibold py-3.5 px-6 rounded-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center space-x-2 transition transform active:scale-95">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>Generate Itinerary</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Quick Preset Recommendations -->
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 light:text-slate-600">Popular Destinations Preset</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setPreset('Tokyo, Japan', 6, 'Moderate ($$)', 'Cultural & Historical')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/50 transition">🌸 Tokyo (6 Days)</button>
+                        <button onclick="setPreset('Rome, Italy', 4, 'Moderate ($$)', 'Foodie & Culinary')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/50 transition">🍝 Rome (4 Days)</button>
+                        <button onclick="setPreset('Bali, Indonesia', 7, 'Budget/Backpacker ($)', 'Relaxation & Beach')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/50 transition">🏝️ Bali (7 Days)</button>
+                        <button onclick="setPreset('Swiss Alps, Switzerland', 5, 'Luxury ($$$)', 'Adventure & Nature')" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/50 transition">🏔️ Swiss Alps (5 Days)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: AI Output Display (7 Cols) -->
+            <div class="lg:col-span-7">
+                
+                <!-- Initial Empty State -->
+                <div id="emptyState" class="glass-card rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px]">
+                    <div class="w-20 h-20 rounded-full bg-indigo-500/10 flex items-center justify-center mb-4 text-indigo-400 text-3xl animate-pulse">
+                        <i class="fa-solid fa-plane-departure"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2 light:text-slate-900">Where are you heading next?</h3>
+                    <p class="text-sm text-slate-400 light:text-slate-600 max-w-md">
+                        Fill in your trip details on the left, and let our Gemini AI craft a personalized budget, curated hotels, famous sights, and a custom day-by-day itinerary.
+                    </p>
+                </div>
+
+                <!-- Loading Spinner State -->
+                <div id="loadingState" class="hidden glass-card rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px]">
+                    <div class="relative w-20 h-20 mb-6">
+                        <div class="absolute inset-0 rounded-full border-4 border-indigo-500/20"></div>
+                        <div class="absolute inset-0 rounded-full border-4 border-indigo-500 border-t-transparent animate-spin"></div>
+                        <div class="absolute inset-0 flex items-center justify-center text-indigo-400 text-xl">
+                            <i class="fa-solid fa-earth-americas animate-bounce"></i>
+                        </div>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1 light:text-slate-900" id="loadingTitle">Crafting Your Dream Vacation...</h3>
+                    <p class="text-xs text-slate-400 light:text-slate-600" id="loadingSubtitle">Consulting Gemini AI model for best hotels, estimated budget, and local spots.</p>
+                </div>
+
+                <!-- Results View Container -->
+                <div id="resultsContainer" class="hidden space-y-6">
+                    
+                    <!-- Trip Banner Summary -->
+                    <div class="glass-card rounded-2xl p-6 glow-effect relative overflow-hidden bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-slate-900/40">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <div class="flex items-center gap-2 text-indigo-400 text-xs font-semibold uppercase tracking-widest mb-1">
+                                    <i class="fa-solid fa-sparkles"></i> AI Personalized Itinerary
+                                </div>
+                                <h2 class="text-2xl font-extrabold light:text-slate-900" id="resDestination">Destination Name</h2>
+                                <p class="text-xs text-slate-300 light:text-slate-700 mt-1" id="resSubtitle">5 Days • Moderate Budget • Couple</p>
+                            </div>
+                            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs text-slate-200 border border-slate-700 flex items-center gap-2 transition">
+                                <i class="fa-solid fa-print"></i> Save / Print
+                            </button>
+                        </div>
+                        <p class="text-sm text-slate-300 light:text-slate-700 mt-4 pt-3 border-t border-slate-700/50 italic" id="resOverview">
+                            Summary overview of the trip...
+                        </p>
+                    </div>
+
+                    <!-- Budget & Hotels Tabs / Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Estimated Budget Breakdown Card -->
+                        <div class="glass-card rounded-2xl p-5">
+                            <h3 class="text-sm font-bold flex items-center gap-2 mb-4 text-slate-200 light:text-slate-900">
+                                <i class="fa-solid fa-chart-pie text-indigo-400"></i> Estimated Budget Breakdown
+                            </h3>
+                            <div class="space-y-3" id="budgetList">
+                                <!-- Populated dynamically -->
+                            </div>
+                            <div class="mt-4 pt-3 border-t border-slate-700/50 flex justify-between items-center font-bold text-sm">
+                                <span>Est. Total Cost:</span>
+                                <span class="text-emerald-400 text-base" id="totalBudgetCost">$0</span>
+                            </div>
+                        </div>
+
+                        <!-- Top Hotel Recommendations -->
+                        <div class="glass-card rounded-2xl p-5">
+                            <h3 class="text-sm font-bold flex items-center gap-2 mb-4 text-slate-200 light:text-slate-900">
+                                <i class="fa-solid fa-hotel text-pink-400"></i> Hotel Recommendations
+                            </h3>
+                            <div class="space-y-3" id="hotelsList">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Top Famous Places / Highlights -->
+                    <div class="glass-card rounded-2xl p-5">
+                        <h3 class="text-sm font-bold flex items-center gap-2 mb-4 text-slate-200 light:text-slate-900">
+                            <i class="fa-solid fa-camera-retro text-purple-400"></i> Top Attractions & Sights
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="placesList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Day by Day Itinerary -->
+                    <div class="glass-card rounded-2xl p-6">
+                        <h3 class="text-lg font-bold flex items-center gap-2 mb-6 text-slate-200 light:text-slate-900">
+                            <i class="fa-solid fa-route text-indigo-400"></i> Day-by-Day Detailed Plan
+                        </h3>
+                        <div class="space-y-6" id="itineraryDays">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-16 text-center text-xs text-slate-500 py-6 border-t border-slate-800/60">
+            <p>Powered by Google Gemini 3 Flash AI • Built for Seamless Travel Exploration</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Default API key as requested
+        const GEMINI_API_KEY = "";
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${GEMINI_API_KEY}`;
+
+        // Theme Toggle Logic
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        let isDark = true;
+
+        themeToggleBtn.addEventListener('click', () => {
+            isDark = !isDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.classList.toggle('light', !isDark);
+            themeIcon.className = isDark ? 'fa-solid fa-moon text-lg' : 'fa-solid fa-sun text-lg text-amber-500';
+        });
+
+        // Helper Preset Setter
+        function setPreset(dest, days, budget, vibe) {
+            document.getElementById('destination').value = dest;
+            document.getElementById('days').value = days;
+            document.getElementById('budget').value = budget;
+            document.getElementById('vibe').value = vibe;
+        }
+
+        // Form Submit Listener
+        document.getElementById('tripForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const destination = document.getElementById('destination').value.trim();
+            const days = parseInt(document.getElementById('days').value);
+            const travelers = document.getElementById('travelers').value;
+            const budget = document.getElementById('budget').value;
+            const vibe = document.getElementById('vibe').value;
+            const notes = document.getElementById('notes').value.trim();
+
+            if (!destination) return;
+
+            // UI State Shift to Loading
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            const userPrompt = `Generate a detailed trip plan for Destination: ${destination}, Duration: ${days} days, Travelers: ${travelers}, Budget level: ${budget}, Vibe/Interest: ${vibe}. ${notes ? 'Special preferences: ' + notes : ''}`;
+
+            const systemInstruction = `You are an expert global travel agent and concierge. 
+Return a JSON object containing a comprehensive travel plan strictly following this structure:
+{
+  "destination": "Name of Destination",
+  "overview": "Short enthusiastic overview of the trip (2-3 sentences).",
+  "currency": "Currency Symbol (e.g. $, €, ¥)",
+  "totalEstimatedCost": "Numerical estimated total cost string (e.g. $1,200)",
+  "budgetBreakdown": [
+    {"category": "Accommodation", "estimatedCost": "$400", "description": "3-star central hotel or resort"},
+    {"category": "Food & Dining", "estimatedCost": "$300", "description": "Local street food and casual dining"},
+    {"category": "Activities & Entry Fees", "estimatedCost": "$200", "description": "Museums, tours & attractions"},
+    {"category": "Local Transportation", "estimatedCost": "$100", "description": "Subway passes and taxis"}
+  ],
+  "hotels": [
+    {"name": "Hotel Name", "priceRange": "$100-150/night", "rating": "4.5★", "vibe": "Boutique / Central / Budget / Luxury", "reason": "Why it suits the user"}
+  ],
+  "famousPlaces": [
+    {"name": "Attraction Name", "category": "Historical / Nature / Sightseeing", "bestTimeToVisit": "Morning / Evening", "description": "Key highlight of this spot"}
+  ],
+  "itinerary": [
+    {
+      "day": 1,
+      "theme": "Day Theme/Title",
+      "activities": [
+        {"time": "Morning", "title": "Activity Title", "description": "Brief activity explanation"},
+        {"time": "Afternoon", "title": "Activity Title", "description": "Brief activity explanation"},
+        {"time": "Evening", "title": "Activity Title", "description": "Brief activity explanation"}
+      ]
+    }
+  ]
+}
+Provide exactly 3 recommended hotels, 4-6 famous places, and a day-by-day itinerary matching the requested number of days (${days} days). Do not output markdown code blocks outside JSON format if possible, just pure valid JSON.`;
+
+            try {
+                const aiData = await fetchTripPlanFromGemini(userPrompt, systemInstruction);
+                if (aiData) {
+                    renderResults(aiData, days, budget, travelers);
+                } else {
+                    alert('Failed to generate itinerary. Please try again.');
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('emptyState').classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred while connecting to Gemini API.');
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('emptyState').classList.remove('hidden');
+            }
+        });
+
+        // API Fetch Function
+        async function fetchTripPlanFromGemini(userPrompt, systemInstruction) {
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                generationConfig: {
+                    responseMimeType: "application/json"
+                },
+                systemInstruction: {
+                    parts: [{ text: systemInstruction }]
+                }
+            };
+
+            let response;
+            let attempts = 0;
+            const maxAttempts = 3;
+
+            while (attempts < maxAttempts) {
+                try {
+                    response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) break;
+                } catch (e) {
+                    console.warn(`Attempt ${attempts + 1} failed. Retrying...`);
+                }
+                attempts++;
+                await new Promise(res => setTimeout(res, 1000 * Math.pow(2, attempts)));
+            }
+
+            if (!response || !response.ok) {
+                throw new Error(`API returned status ${response?.status}`);
+            }
+
+            const data = await response.json();
+            const textContent = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (!textContent) return null;
+
+            try {
+                return JSON.parse(textContent);
+            } catch (e) {
+                console.error("JSON parse error:", e);
+                return null;
+            }
+        }
+
+        // Render Generated Data onto UI
+        function renderResults(data, days, budget, travelers) {
+            // Summary Banner
+            document.getElementById('resDestination').textContent = data.destination || 'Your Destination';
+            document.getElementById('resSubtitle').textContent = `${days} Days • ${budget} • ${travelers}`;
+            document.getElementById('resOverview').textContent = data.overview || '';
+            document.getElementById('totalBudgetCost').textContent = data.totalEstimatedCost || 'N/A';
+
+            // Budget Breakdown
+            const budgetList = document.getElementById('budgetList');
+            budgetList.innerHTML = '';
+            (data.budgetBreakdown || []).forEach(item => {
+                budgetList.innerHTML += `
+                    <div class="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-900/50 light:bg-slate-100 border border-slate-800/80 light:border-slate-200">
+                        <div>
+                            <p class="font-semibold text-slate-200 light:text-slate-800">${item.category}</p>
+                            <p class="text-[11px] text-slate-400 light:text-slate-500">${item.description || ''}</p>
+                        </div>
+                        <span class="font-bold text-indigo-400">${item.estimatedCost}</span>
+                    </div>
+                `;
+            });
+
+            // Hotel Recommendations
+            const hotelsList = document.getElementById('hotelsList');
+            hotelsList.innerHTML = '';
+            (data.hotels || []).forEach(hotel => {
+                hotelsList.innerHTML += `
+                    <div class="p-3 rounded-xl bg-slate-900/50 light:bg-slate-100 border border-slate-800/80 light:border-slate-200 space-y-1">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-bold text-slate-200 light:text-slate-900">${hotel.name}</span>
+                            <span class="text-amber-400 font-semibold text-[11px]"><i class="fa-solid fa-star mr-0.5"></i>${hotel.rating || '4.0'}</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[11px] text-slate-400">
+                            <span class="px-2 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-medium">${hotel.vibe || 'Hotel'}</span>
+                            <span class="font-semibold text-slate-300 light:text-slate-700">${hotel.priceRange}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 light:text-slate-600 italic pt-1">${hotel.reason || ''}</p>
+                    </div>
+                `;
+            });
+
+            // Top Famous Places
+            const placesList = document.getElementById('placesList');
+            placesList.innerHTML = '';
+            (data.famousPlaces || []).forEach(place => {
+                placesList.innerHTML += `
+                    <div class="p-3 rounded-xl bg-slate-900/50 light:bg-slate-100 border border-slate-800/80 light:border-slate-200">
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <h4 class="font-bold text-indigo-300 light:text-indigo-600">${place.name}</h4>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/10 text-purple-400">${place.category || 'Sight'}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 light:text-slate-700 mb-1">${place.description}</p>
+                        <p class="text-[10px] text-slate-500"><i class="fa-regular fa-clock mr-1"></i>Best time: ${place.bestTimeToVisit || 'Daytime'}</p>
+                    </div>
+                `;
+            });
+
+            // Day-by-Day Itinerary
+            const itineraryDays = document.getElementById('itineraryDays');
+            itineraryDays.innerHTML = '';
+            (data.itinerary || []).forEach(dayItem => {
+                let activitiesHtml = '';
+                (dayItem.activities || []).forEach(act => {
+                    let timeIcon = 'fa-sun';
+                    if (act.time.toLowerCase().includes('evening') || act.time.toLowerCase().includes('night')) timeIcon = 'fa-moon';
+                    if (act.time.toLowerCase().includes('afternoon')) timeIcon = 'fa-cloud-sun';
+
+                    activitiesHtml += `
+                        <div class="relative pl-6 border-l-2 border-indigo-500/30 py-1">
+                            <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-900 border-2 border-indigo-500 flex items-center justify-center text-[8px] text-indigo-400">
+                            </div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1">
+                                <i class="fa-solid ${timeIcon}"></i> ${act.time}
+                            </span>
+                            <h5 class="text-xs font-bold text-slate-200 light:text-slate-900 mt-0.5">${act.title}</h5>
+                            <p class="text-xs text-slate-400 light:text-slate-600 mt-1">${act.description}</p>
+                        </div>
+                    `;
+                });
+
+                itineraryDays.innerHTML += `
+                    <div class="p-4 rounded-xl bg-slate-900/40 light:bg-slate-100/80 border border-slate-800/80 light:border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between border-b border-slate-800/60 light:border-slate-300 pb-2">
+                            <span class="text-xs font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30">Day ${dayItem.day}</span>
+                            <h4 class="text-sm font-bold text-slate-200 light:text-slate-800">${dayItem.theme || ''}</h4>
+                        </div>
+                        <div class="space-y-3 pt-1">
+                            ${activitiesHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Display Results
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

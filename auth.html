@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI TravelMate - Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md bg-slate-900/80 border border-slate-800 backdrop-blur-xl rounded-2xl p-8 shadow-2xl">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-500">AI TravelMate</h1>
+            <p class="text-slate-400 text-sm mt-1" id="formSubtitle">Sign in to plan your customized journey</p>
+        </div>
+
+        <div id="alertBox" class="hidden mb-4 p-3 rounded-lg text-sm text-center"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+                <input type="email" name="email" required class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
+                <input type="password" name="password" required class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:border-teal-500">
+            </div>
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-teal-500 to-indigo-600 font-semibold rounded-xl hover:opacity-90 transition duration-200">Sign In</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" class="space-y-4 hidden">
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Full Name</label>
+                <input type="text" name="fullname" required class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Email Address</label>
+                <input type="email" name="email" required class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:border-teal-500">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Password</label>
+                <input type="password" name="password" required minlength="6" class="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white focus:outline-none focus:border-teal-500">
+            </div>
+            <button type="submit" class="w-full py-3 bg-gradient-to-r from-teal-500 to-indigo-600 font-semibold rounded-xl hover:opacity-90 transition duration-200">Create Account</button>
+        </form>
+
+        <div class="mt-6 text-center text-sm text-slate-400">
+            <span id="toggleText">Don't have an account?</span>
+            <button id="toggleBtn" class="text-teal-400 font-semibold hover:underline ml-1">Register</button>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const toggleText = document.getElementById('toggleText');
+        const formSubtitle = document.getElementById('formSubtitle');
+        const alertBox = document.getElementById('alertBox');
+
+        let isLogin = true;
+
+        toggleBtn.addEventListener('click', () => {
+            isLogin = !isLogin;
+            alertBox.classList.add('hidden');
+            if (isLogin) {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                formSubtitle.textContent = 'Sign in to plan your customized journey';
+                toggleText.textContent = "Don't have an account?";
+                toggleBtn.textContent = 'Register';
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                formSubtitle.textContent = 'Create an account to save your itineraries';
+                toggleText.textContent = 'Already have an account?';
+                toggleBtn.textContent = 'Sign In';
+            }
+        });
+
+        function showAlert(msg, isSuccess) {
+            alertBox.textContent = msg;
+            alertBox.className = `mb-4 p-3 rounded-lg text-sm text-center ${isSuccess ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}`;
+            alertBox.classList.remove('hidden');
+        }
+
+        async function handleSubmit(e, action) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            formData.append('action', action);
+
+            try {
+                const res = await fetch('auth.php', { method: 'POST', body: formData });
+                const data = await res.json();
+                showAlert(data.message, data.success);
+                if (data.success) {
+                    setTimeout(() => { window.location.href = 'index.html'; }, 1200);
+                }
+            } catch (err) {
+                showAlert('Connection error. Is Apache running in XAMPP?', false);
+            }
+        }
+
+        loginForm.addEventListener('submit', (e) => handleSubmit(e, 'login'));
+        registerForm.addEventListener('submit', (e) => handleSubmit(e, 'register'));
+    </script>
+</body>
+</html>
